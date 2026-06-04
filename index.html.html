@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WAS Exam Practice Quiz</title>
+<style>
+  :root {
+    --bg: #0f0f13;
+    --surface: #1a1a23;
+    --surface2: #22222e;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.14);
+    --accent: #7c6fff;
+    --accent2: #a598ff;
+    --text: #f0eeff;
+    --muted: #888;
+    --muted2: #bbb;
+    --correct: #3ecf6e;
+    --wrong: #f05252;
+    --correct-bg: rgba(62,207,110,0.1);
+    --wrong-bg: rgba(240,82,82,0.1);
+    --font-head: 'Georgia', serif;
+    --font-body: 'Segoe UI', system-ui, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font-body);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  /* ─── HEADER ─── */
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 1.25rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  header h1 {
+    font-family: var(--font-head);
+    font-size: 1.3rem;
+    font-weight: normal;
+    letter-spacing: 0.02em;
+    color: var(--accent2);
+  }
+
+  header h1 span {
+    color: var(--muted);
+    font-size: 0.85rem;
+    font-family: var(--font-body);
+    margin-left: 0.75rem;
+  }
+
+  #score-badge {
+    font-size: 0.85rem;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: 999px;
+    padding: 0.3rem 0.85rem;
+    color: var(--muted2);
+  }
+
+  #score-badge b { color: var(--accent2); }
+
+  /* ─── LAYOUT ─── */
+  .layout {
+    display: flex;
+    min-height: calc(100vh - 60px);
+  }
+
+  /* ─── SIDEBAR ─── */
+  aside {
+    width: 260px;
+    flex-shrink: 0;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 1.5rem 0;
+    overflow-y: auto;
+    height: calc(100vh - 60px);
+    position: sticky;
+    top: 60px;
+  }
+
+  .sidebar-title {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    padding: 0 1.25rem 0.75rem;
+  }
+
+  .cat-btn {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 0.55rem 1.25rem;
+    background: none;
+    border: none;
+    color: var(--muted2);
+    font-size: 0.82rem;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+    border-left: 2px solid transparent;
+    line-height: 1.4;
+  }
+
+  .cat-btn:hover { background: var(--surface2); color: var(--text); }
+
+  .cat-btn.active {
+    background: var(--surface2);
+    color: var(--accent2);
+    border-left-color: var(--accent);
+    font-weight: 600;
+  }
+
+  .cat-count {
+    float: right;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 0 0.45rem;
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin-top: 1px;
+  }
+
+  .cat-btn.active .cat-count {
+    background: rgba(124,111,255,0.2);
+    border-color: rgba(124,111,255,0.3);
+    color: var(--accent2);
+  }
+
+  /* ─── MAIN ─── */
+  main {
+    flex: 1;
+    padding: 2rem;
+    overflow-y: auto;
+  }
+
+  /* ─── QUIZ HEADER ─── */
+  .quiz-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .quiz-header h2 {
+    font-family: var(--font-head);
+    font-size: 1.2rem;
+    font-weight: normal;
+    color: var(--text);
+  }
+
+  .progress-text {
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  /* ─── PROGRESS BAR ─── */
+  .progress-bar {
+    height: 3px;
+    background: var(--surface2);
+    border-radius: 2px;
+    margin-bottom: 2rem;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 2px;
+    transition: width 0.3s ease;
+  }
+
+  /* ─── QUESTION CARD ─── */
+  .question-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.75rem;
+    margin-bottom: 1.5rem;
+    transition: border-color 0.2s;
+  }
+
+  .question-card.answered { border-color: var(--border2); }
+
+  .q-number {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+    margin-bottom: 0.65rem;
+  }
+
+  .q-text {
+    font-size: 0.97rem;
+    color: var(--text);
+    margin-bottom: 1.25rem;
+    line-height: 1.65;
+  }
+
+  .q-text code {
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: 4px;
+    padding: 0.1em 0.4em;
+    font-size: 0.88em;
+    font-family: 'Consolas', 'Courier New', monospace;
+    color: #c9baff;
+    word-break: break-all;
+  }
+
+  /* ─── OPTIONS ─── */
+  .options { display: flex; flex-direction: column; gap: 0.55rem; }
+
+  .option-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.8rem 1rem;
+    text-align: left;
+    cursor: pointer;
+    color: var(--muted2);
+    font-size: 0.88rem;
+    transition: background 0.15s, border-color 0.15s, color 0.15s;
+    line-height: 1.5;
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+  }
+
+  .option-btn:hover:not(:disabled) {
+    background: rgba(124,111,255,0.07);
+    border-color: rgba(124,111,255,0.3);
+    color: var(--text);
+  }
+
+  .option-letter {
+    flex-shrink: 0;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 1px solid var(--border2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--muted);
+    margin-top: 1px;
+    transition: background 0.15s, border-color 0.15s;
+  }
+
+  .option-btn:hover:not(:disabled) .option-letter {
+    background: rgba(124,111,255,0.15);
+    border-color: var(--accent);
+    color: var(--accent2);
+  }
+
+  .option-btn:disabled { cursor: default; }
+
+  .option-btn.correct {
+    background: var(--correct-bg);
+    border-color: var(--correct);
+    color: var(--text);
+  }
+
+  .option-btn.correct .option-letter {
+    background: var(--correct);
+    border-color: var(--correct);
+    color: #fff;
+  }
+
+  .option-btn.wrong {
+    background: var(--wrong-bg);
+    border-color: var(--wrong);
+    color: var(--text);
+  }
+
+  .option-btn.wrong .option-letter {
+    background: var(--wrong);
+    border-color: var(--wrong);
+    color: #fff;
+  }
+
+  .option-btn.reveal-correct {
+    background: rgba(62,207,110,0.05);
+    border-color: rgba(62,207,110,0.35);
+    color: var(--correct);
+  }
+
+  .option-btn.reveal-correct .option-letter {
+    background: rgba(62,207,110,0.15);
+    border-color: rgba(62,207,110,0.5);
+    color: var(--correct);
+  }
+
+  /* ─── FEEDBACK ─── */
+  .feedback {
+    margin-top: 1rem;
+    padding: 0.75rem 1rem;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    display: none;
+  }
+
+  .feedback.show { display: block; }
+  .feedback.correct-fb { background: rgba(62,207,110,0.08); border: 1px solid rgba(62,207,110,0.25); color: #6ee89a; }
+  .feedback.wrong-fb { background: rgba(240,82,82,0.08); border: 1px solid rgba(240,82,82,0.25); color: #f08080; }
+
+  .feedback a { color: inherit; }
+
+  /* ─── NAV BUTTONS ─── */
+  .q-nav {
+    display: flex;
+    gap: 0.75rem;
+    margin-top: 1rem;
+    justify-content: flex-end;
+  }
+
+  .nav-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: 8px;
+    padding: 0.5rem 1.1rem;
+    color: var(--muted2);
+    font-size: 0.83rem;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+  }
+
+  .nav-btn:hover { background: rgba(124,111,255,0.1); color: var(--accent2); }
+  .nav-btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .nav-btn.primary:hover { background: #9088ff; border-color: #9088ff; }
+
+  /* ─── CATEGORY SUMMARY ─── */
+  .cat-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.1rem 1.25rem;
+  }
+
+  .stat-label {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin-bottom: 0.35rem;
+  }
+
+  .stat-value {
+    font-size: 1.6rem;
+    font-family: var(--font-head);
+    font-weight: normal;
+    color: var(--accent2);
+  }
+
+  .stat-sub { font-size: 0.75rem; color: var(--muted); margin-top: 0.2rem; }
+
+  /* ─── OVERVIEW / LANDING ─── */
+  .overview {
+    max-width: 640px;
+    margin: 0 auto;
+    padding-top: 1rem;
+  }
+
+  .overview h2 {
+    font-family: var(--font-head);
+    font-size: 1.8rem;
+    font-weight: normal;
+    color: var(--text);
+    margin-bottom: 0.5rem;
+  }
+
+  .overview p { color: var(--muted2); font-size: 0.92rem; margin-bottom: 1.5rem; }
+
+  .cat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 0.85rem;
+    margin-bottom: 2rem;
+  }
+
+  .cat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem 1.2rem;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+  }
+
+  .cat-card:hover {
+    border-color: var(--accent);
+    background: rgba(124,111,255,0.05);
+  }
+
+  .cat-card-name {
+    font-size: 0.85rem;
+    color: var(--text);
+    margin-bottom: 0.25rem;
+    font-weight: 500;
+  }
+
+  .cat-card-count { font-size: 0.75rem; color: var(--muted); }
+
+  .start-all-btn {
+    display: inline-block;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 0.7rem 1.75rem;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .start-all-btn:hover { background: #9088ff; }
+
+  /* ─── EMPTY STATE ─── */
+  .empty { color: var(--muted); text-align: center; padding: 4rem 2rem; font-size: 0.9rem; }
+
+  /* ─── RESULTS ─── */
+  .result-screen {
+    max-width: 500px;
+    margin: 2rem auto;
+    text-align: center;
+  }
+
+  .result-ring {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    border: 4px solid var(--surface2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1.5rem;
+    font-size: 2rem;
+    font-family: var(--font-head);
+    color: var(--accent2);
+    position: relative;
+  }
+
+  .result-screen h2 {
+    font-family: var(--font-head);
+    font-size: 1.4rem;
+    font-weight: normal;
+    margin-bottom: 0.5rem;
+  }
+
+  .result-screen p { color: var(--muted2); margin-bottom: 1.5rem; }
+
+  /* ─── SCROLLBAR ─── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--surface2); border-radius: 3px; }
+
+  /* ─── MOBILE ─── */
+  @media (max-width: 700px) {
+    aside { display: none; }
+    main { padding: 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>WAS Practice Quiz <span>Web Accessibility Specialist</span></h1>
+  <div id="score-badge">Score: <b id="score-num">0</b> / <b id="score-total">0</b></div>
+</header>
+
+<div class="layout">
+  <aside id="sidebar">
+    <div class="sidebar-title">Categories</div>
+    <button class="cat-btn active" onclick="showOverview()" id="cat-btn-overview">All Topics</button>
+    <div id="cat-list"></div>
+  </aside>
+
+  <main id="main-content">
+    <div id="view-overview"></div>
+    <div id="view-quiz" style="display:none;"></div>
+    <div id="view-result" style="display:none;"></div>
+  </main>
+</div>
+
+<script>
+const QUESTIONS = [
+  // ── Semantic Structure: Page Titles ──
+  { id:85, cat:"Semantic Structure — Page Titles", text:"Which of the following is a WCAG 2.0 Level A requirement?", opts:["Page titles must include the site name","Web pages must have titles that describe topic or purpose","Unique information must come first in the page title","Web page titles must be the same as the top heading in the main content"], ans:1 },
+  { id:86, cat:"Semantic Structure — Page Titles", text:"A user has just entered \"registration deadline\" in a site search field. What would be the best title for the results page?", opts:["Virginia Tech | Search","Search | Virginia Tech","Search results for \"Registration deadline\" | Virginia Tech","Search results | Virginia Tech"], ans:2 },
+  { id:87, cat:"Semantic Structure — Page Titles", text:"Which would be the best text for the &lt;title&gt; tag of an accessibility policy page with heading \"Accessibility Policy\"?", opts:["Accessibility Policy | Virginia Tech","Virginia Tech | Accessibility Policy","Virginia Tech complies with Section 508 and WCAG 2.0, Level A and AA","This is a trick question; no title is necessary if a top-level heading is provided"], ans:0 },
+
+  // ── Semantic Structure: Language ──
+  { id:88, cat:"Semantic Structure — Language", text:"Which of the following is NOT a valid value for the <code>lang</code> attribute?", opts:["en","english","en-gb","es"], ans:1 },
+  { id:89, cat:"Semantic Structure — Language", text:"Which is NOT a valid way of programmatically indicating the language of a page or content?", opts:["<code>&lt;html lang=\"en\"&gt;</code>","<code>&lt;span lang=\"es\"&gt;</code>","<code>&lt;!doctype html lang=\"de\"&gt;</code>","<code>&lt;blockquote language=\"fr\"&gt;</code>"], ans:2 },
+  { id:90, cat:"Semantic Structure — Language", text:"What WCAG conformance level applies to \"Language of Page\" vs \"Language of Parts\"?", opts:["Both are Level A","Both are Level AA","Language of Page is Level A; Language of Parts is Level AA","Language of Page is Level AA; Language of Parts is Level AAA"], ans:2 },
+
+  // ── Semantic Structure: Landmarks ──
+  { id:91, cat:"Semantic Structure — Landmarks", text:"Why is it inadvisable to rely solely on landmark regions for bypassing repetitive content?", opts:["Landmark regions are not yet supported by all major screen readers","Most browsers do not provide a means for sighted keyboard users to use landmark regions to bypass content","Most screen readers do not provide a means for navigating between landmark regions","Because the accesskey attribute has made landmark regions obsolete"], ans:1 },
+  { id:92, cat:"Semantic Structure — Landmarks", text:"What is the purpose of landmark regions?", opts:["To designate sections within content","To designate sections of the overall page design and layout","To indicate which parts of the page can be read by screen readers","To create focusable areas on the page"], ans:1 },
+  { id:93, cat:"Semantic Structure — Landmarks", text:"Which of the following is NOT listed among landmarks by most screen readers?", opts:["<code>&lt;nav&gt;</code>","<code>role=\"contentinfo\"</code>","<code>&lt;article&gt;</code>","<code>&lt;main&gt;</code>"], ans:2 },
+  { id:94, cat:"Semantic Structure — Landmarks", text:"For a site with two navigation regions, which best codes the site navigation?", opts:["<code>&lt;nav&gt;</code>","<code>&lt;navigation aria-label=\"site\"&gt;</code>","<code>&lt;nav alt=\"site\"&gt;</code>","<code>&lt;nav aria-label=\"site\"&gt;</code>"], ans:3 },
+  { id:95, cat:"Semantic Structure — Landmarks", text:"Which landmark is it okay to have more than one of on a page?", opts:["<code>role=\"banner\"</code>","<code>role=\"complementary\"</code>","<code>role=\"main\"</code>","<code>role=\"contentinfo\"</code>"], ans:1 },
+  { id:96, cat:"Semantic Structure — Landmarks", text:"Which is NOT a way to list all landmarks using a screen reader?", opts:["In JAWS press Insert + F3 then select landmarks","In NVDA press Insert + F7 then select landmarks","In VoiceOver on iOS swipe up, then down","In VoiceOver on macOS press Control + Option + U, then use left/right arrows"], ans:2 },
+  { id:97, cat:"Semantic Structure — Landmarks", text:"Which is NOT a way to navigate from one landmark to the next?", opts:["In JAWS 16+, press R","In NVDA, press D","In Talkback, swipe up then right, select landmarks, then swipe left/right","In VoiceOver on macOS, press Control + Option + L"], ans:3 },
+  { id:98, cat:"Semantic Structure — Landmarks", text:"Which is a way to navigate to the main content landmark?", opts:["In JAWS, press Q","In NVDA, press M","In VoiceOver on macOS, press Control + Option + M","In Talkback, swipe left, then right"], ans:0 },
+
+  // ── Semantic Structure: Headings ──
+  { id:99, cat:"Semantic Structure — Headings", text:"Which is NOT a benefit of using headings on web pages?", opts:["They improve SEO","They communicate document structure to everyone","They allow screen reader users to get a high-level overview and jump to content","Most browsers natively provide keyboard shortcuts to navigate by headings"], ans:3 },
+  { id:100, cat:"Semantic Structure — Headings", text:"Which is NOT a valid way of programmatically communicating that something is a heading?", opts:["<code>&lt;h1&gt;A page about headings&lt;/h1&gt;</code>","<code>&lt;header&gt;A page about headings&lt;/header&gt;</code>","<code>&lt;div role=\"heading\" aria-level=\"1\"&gt;A page about headings&lt;/div&gt;</code>","<code>&lt;p role=\"heading\" aria-level=\"2\"&gt;A subsection&lt;p&gt;</code>"], ans:1 },
+  { id:101, cat:"Semantic Structure — Headings", text:"Why is <code>&lt;p style=\"font-size:200%\"&gt;&lt;strong&gt;A section&lt;/strong&gt;&lt;/p&gt;</code> a bad way to communicate a heading?", opts:["Inline styles prevent users from applying custom styles","aria-level is not specified, so screen readers cannot identify it as a heading","The &lt;strong&gt; tag only formats text and does not communicate importance","Screen reader users will not be informed that the content is a heading"], ans:3 },
+  { id:102, cat:"Semantic Structure — Headings", text:"Which is the best way to indicate that content in a paragraph is important?", opts:["<code>&lt;p&gt;It is &lt;h4 style=\"display:inline\"&gt;very important&lt;/h4&gt;.&lt;/p&gt;</code>","<code>&lt;p&gt;It is &lt;strong&gt;very important&lt;/strong&gt;.&lt;/p&gt;</code>","<code>&lt;p&gt;It is &lt;span style=\"font-weight:bold\"&gt;very important&lt;/span&gt;.&lt;/p&gt;</code>","<code>&lt;p&gt;It is VERY IMPORTANT.&lt;/p&gt;</code>"], ans:1 },
+  { id:103, cat:"Semantic Structure — Headings", text:"Which of the following is NOT true about headings?", opts:["The main content should start with &lt;h1&gt;","Heading text should be concise","Headings must be accurate and informative","You should never use &lt;h1&gt; in a modal dialog"], ans:3 },
+  { id:104, cat:"Semantic Structure — Headings", text:"Which is NOT a way to list all headings using a screen reader?", opts:["In JAWS, press Insert + F6","In NVDA, press Insert + F7 then select headings","In VoiceOver on iOS, swipe down and to the right","In VoiceOver on macOS, press Control + Option + U then navigate to headings"], ans:2 },
+  { id:105, cat:"Semantic Structure — Headings", text:"Which is NOT a way to navigate from one heading to the next?", opts:["In JAWS, press H","In NVDA, press H","VoiceOver on iOS: use rotor to select headings then swipe down","In VoiceOver on macOS, press H"], ans:3 },
+  { id:106, cat:"Semantic Structure — Headings", text:"Which is a way to navigate to headings of a certain level?", opts:["In JAWS, press the number key 1–6 for the heading level","In NVDA, press Insert + number key 1–6","In VoiceOver on iOS, use a less-than gesture then press number key","In Talkback, swipe up from bottom with three fingers then press number key"], ans:0 },
+
+  // ── Disabilities ──
+  { id:25, cat:"Accessibility Fundamentals — Disabilities", text:"What are assistive technologies?", opts:["Tools used by people with disabilities to accomplish tasks","Subcomponents of machines","WAI-ARIA techniques","Extra time on tests"], ans:0 },
+
+  // ── POUR ──
+  { id:39, cat:"POUR Principles", text:"Providing closed captions for a video is an example of which principle?", opts:["Perceivable","Operable","Understandable","Robust"], ans:0 },
+  { id:40, cat:"POUR Principles", text:"Providing a text transcript for an audio recording is an example of which principle?", opts:["Perceivable","Operable","Understandable","Robust"], ans:0 },
+  { id:41, cat:"POUR Principles", text:"Providing audio descriptions for a video is an example of which principle?", opts:["Perceivable","Operable","Understandable","Robust"], ans:0 },
+  { id:42, cat:"POUR Principles", text:"Using table markup to present tabular information is an example of which principle?", opts:["Perceivable","Operable","Understandable","Robust"], ans:0 },
+  { id:44, cat:"POUR Principles", text:"Ensuring content is presented in a meaningful sequence is an example of which principle?", opts:["Perceivable","Operable","Understandable","Robust"], ans:0 },
+  { id:47, cat:"POUR Principles", text:"Text becoming obscured when increased 200% violates which principle?", opts:["Perceivable","Operable","Understandable","Robust"], ans:0 },
+  { id:50, cat:"POUR Principles", text:"Ensuring keyboard control for all functionality is an example of which principle?", opts:["Perceivable","Operable","Understandable","Robust"], ans:1 },
+  { id:51, cat:"POUR Principles", text:"Ensuring users are not trapped in content is an example of which principle?", opts:["Perceivable","Operable","Understandable","Robust"], ans:1 },
+  { id:55, cat:"POUR Principles", text:"Adding a skip link at the top of each page is an example of which principle?", opts:["Perceivable","Operable","Understandable","Robust"], ans:1 },
+  { id:56, cat:"POUR Principles", text:"Providing a page title using the &lt;title&gt; element is an example of which principle?", opts:["Perceivable","Operable","Understandable","Robust"], ans:1 },
+  { id:57, cat:"POUR Principles", text:"Ensuring focusable components receive focus in an order that preserves meaning is an example of which principle?", opts:["Perceivable","Operable","Understandable","Robust"], ans:1 },
+  { id:58, cat:"POUR Principles", text:"Providing link text that describes the purpose of a link is an example of which principle?", opts:["Perceivable","Operable","Understandable","Robust"], ans:1 },
+  { id:62, cat:"POUR Principles", text:"Ensuring the default human language of each page can be programmatically determined is an example of which principle?", opts:["Perceivable","Operable","Understandable","Robust"], ans:2 },
+  { id:63, cat:"POUR Principles", text:"Ensuring language changes can be programmatically determined is an example of which principle?", opts:["Perceivable","Operable","Understandable","Robust"], ans:2 },
+  { id:64, cat:"POUR Principles", text:"A new browser window opening when a link receives focus would violate which principle?", opts:["Perceivable","Operable","Understandable","Robust"], ans:2 },
+  { id:69, cat:"POUR Principles", text:"Providing text descriptions to identify fields not completed is an example of which principle?", opts:["Perceivable","Operable","Understandable","Robust"], ans:2 },
+  { id:73, cat:"POUR Principles", text:"Malformed HTML like <code>&lt;p&gt;&lt;li&gt;item&lt;/li&gt;&lt;/p&gt;</code> violates which principle?", opts:["Perceivable","Operable","Understandable","Robust"], ans:3 },
+  { id:74, cat:"POUR Principles", text:"Setting aria-expanded on a show/hide button is an example of which principle?", opts:["Perceivable","Operable","Understandable","Robust"], ans:3 },
+
+  // ── Accessibility Law ──
+  { id:75, cat:"Accessibility Law", text:"Which could best be described as a civil rights or non-discrimination law?", opts:["Guidelines on Dissemination of Information through Government Websites (Hong Kong)","EN 301 549","The Americans with Disabilities Act","Section 508 of the Rehabilitation Act of 1973"], ans:2 },
+  { id:76, cat:"Accessibility Law", text:"Which could best be described as a civil rights or non-discrimination law?", opts:["21st Century Communications and Video Accessibility Act (CVAA)","Section 504 of the Rehabilitation Act of 1973","The Universal Declaration of Human Rights","The Web Content Accessibility Guidelines (WCAG)"], ans:1 },
+  { id:77, cat:"Accessibility Law", text:"Which could best be described as a multi-national standard?", opts:["The Web Content Accessibility Guidelines (WCAG)","Section 508 of the Rehabilitation Act of 1973","The Individuals with Disabilities Act","The Americans with Disabilities Act"], ans:0 },
+  { id:78, cat:"Accessibility Law", text:"Which is an example of a procurement law?", opts:["The Web Content Accessibility Guidelines (WCAG)","Section 508 of the Rehabilitation Act of 1973","The Americans with Disabilities Act of 1990","Convention on the Rights of Persons with Disabilities"], ans:1 },
+  { id:79, cat:"Accessibility Law", text:"Which could best be described as a domain-specific law or regulation?", opts:["Section 508","The Act on the Elimination of Discrimination against Persons with Disabilities","Standards sur l'accessibilité du Web","21st Century Communications and Video Accessibility Act (CVAA)"], ans:3 },
+  { id:80, cat:"Accessibility Law", text:"The Référentiel Général d'Accessibilité pour les Administrations (RGAA) sets accessibility standards for which country?", opts:["Quebec","Belgium","France","Gabon"], ans:2 },
+  { id:81, cat:"Accessibility Law", text:"The Americans with Disabilities Act (ADA) applies to which groups?", opts:["Only the federal government","All private entities","Only federal and state government entities","Private entities that own, operate, lease, or lease to places of public accommodation"], ans:3 },
+  { id:82, cat:"Accessibility Law", text:"How is the ADA enforced?", opts:["Consumers (people with disabilities) filing formal complaints","The DOJ conducts annual reviews of all federal entities","It is a published standard with no enforcement mechanisms","The Social Security Administration conducts surveys"], ans:0 },
+  { id:83, cat:"Accessibility Law", text:"The Air Carrier Access Act (ACAA) applies to which of the following?", opts:["Only U.S. air carriers","Only U.S. air carriers offering flights between states","U.S. and foreign air carriers operating flights within or to the U.S. or selling tickets to the U.S. public","All carriers in countries that signed the Convention on the Rights of the Disabled"], ans:2 },
+  { id:84, cat:"Accessibility Law", text:"The 21st Century Communications and Video Accessibility Act (CVAA) applies to which?", opts:["Only the Public Broadcasting System","Only telecommunications hardware and software providers","Only television broadcasters","All entities already covered by FCC regulations"], ans:3 },
+
+  // ── Links ──
+  { id:107, cat:"Semantic Structure — Links", text:"Assuming no other styling, which is NOT a problem with <code>&lt;span onclick=\"window.open('https://vt.edu')\"&gt;Virginia Tech&lt;/span&gt;</code>?", opts:["Screen readers would not announce it as a link","Keyboard users could not activate it","Speech recognition users could not click it by saying 'click link'","Touchscreen users could not activate it"], ans:3 },
+  { id:110, cat:"Semantic Structure — Links", text:"Which link text would be preferable in most circumstances?", opts:["<code>&lt;a href=\"acc.html\"&gt;This&lt;/a&gt; is how we should link to an article</code>","<code>We should all strive to learn more about &lt;a href=\"acc.html\"&gt;web accessibility&lt;/a&gt;</code>","<code>To learn more, &lt;a href=\"acc.html\"&gt;click here&lt;/a&gt;</code>","<code>&lt;div&gt;&lt;a href=\"acc.html\"&gt;More&lt;/a&gt;&lt;/div&gt;</code>"], ans:1 },
+  { id:113, cat:"Semantic Structure — Links", text:"Why is it important not to remove visual focus indicators from links (e.g., outline:none)?", opts:["Removing it makes elements ignored by screen readers","Removing it makes elements unable to be activated by voice control","Setting outline to none causes the control to fail contrast requirements","Removing it means sighted keyboard users don't know what has focus"], ans:3 },
+  { id:118, cat:"Semantic Structure — Links", text:"Which is NOT true about navigation lists?", opts:["All site navigation MUST be in a list structure","A nav list SHOULD use &lt;nav&gt; or role=\"navigation\"","A nav list SHOULD include visible indication of the current page","A nav list SHOULD include a method for blind users to know the current page"], ans:0 },
+  { id:119, cat:"Semantic Structure — Links", text:"Which is true regarding bypass blocks?", opts:["\"Skip navigation\" links must always be visible","Landmark regions provide a way for all users to reliably skip content","\"Skip navigation\" links must always be visible or become visible on focus","\"Skip navigation\" links are usually the only way screen readers can skip to main content"], ans:2 },
+
+  // ── Tables ──
+  { id:126, cat:"Tables", text:"Which is true regarding tables?", opts:["All tables MUST have row and column headers","Data tables SHOULD have a programmatically-associated caption or name","You MUST use the headers attribute to specify header cells","role=\"presentation\" SHOULD be added to data table &lt;table&gt; tags"], ans:1 },
+  { id:127, cat:"Tables", text:"Which is the best way to handle data tables where one cell may have multiple row or column headers?", opts:["Nest one table inside another","Use &lt;div&gt; tags with aria-labelledby to create associations","Add headers attribute to each &lt;td&gt; with space-delimited IDs of relevant &lt;th&gt; tags","Simply set scope attribute on headers"], ans:2 },
+
+  // ── Images ──
+  { id:130, cat:"Images — Alt Text", text:"Which would most likely be accessible alt text for a stethoscope product image?", opts:["<code>alt=\"standard stethoscope\"</code>","<code>alt=\"\"</code>","<code>alt=\"stethoscope.jpg\"</code>","<code>alt=\"image of a stethoscope\"</code>"], ans:0 },
+  { id:133, cat:"Images — Advanced", text:"Which is the most accessible way to provide a long description for a complex chart?", opts:["Place a 150+ character description in the alt attribute","Place a description in the longdesc attribute","Use alt for brief description and aria-describedby to reference longer description elsewhere on page","Embed visible text description in the image"], ans:2 },
+  { id:135, cat:"Images — Advanced", text:"When is it bad to provide alternative text for an image?", opts:["If it is for an &lt;area&gt; tag in an image map","When the image uses SVG","When alt text is less than 100 characters","When it is a purely decorative background image added via CSS background property"], ans:3 },
+  { id:138, cat:"SVG", text:"What role should you apply to all &lt;svg&gt; tags that appear in web pages?", opts:["img","svg","image/svg","img/svg+xml"], ans:0 },
+  { id:140, cat:"SVG", text:"Which is the LEAST reliably accessible way of displaying SVG in a web page?", opts:["Using the &lt;img&gt; tag with SVG in src","Inserting SVG markup inline using &lt;svg&gt;","Embedding SVG in an &lt;iframe&gt; or &lt;embed&gt; tag, or as data attribute of &lt;object&gt;","All are equally accessible"], ans:2 },
+  { id:141, cat:"SVG", text:"Why is it important to specify a background color for SVG images?", opts:["Without it, the image becomes invisible on hover","Windows High Contrast mode can change page background causing content to become unreadable","Without it, text in SVG will not be anti-aliased","Screen readers warn users that no background color is set"], ans:1 },
+
+  // ── Visual Design ──
+  { id:143, cat:"Visual Design & Color", text:"Which method can be used as a visual cue along with color so color is not the only means of conveying information?", opts:["On-screen text","Pattern","Symbol","All of the above can be used"], ans:3 },
+  { id:146, cat:"Visual Design & Color", text:"In which instance must text meet the 4.5:1 contrast requirement for SC 1.4.3?", opts:["It is a disabled button","It is a photo where part of a street sign is visible","It is a heading on the page","It is part of a logo"], ans:2 },
+
+  // ── Responsive Design ──
+  { id:151, cat:"Responsive Design & Zoom", text:"What is the minimum click/touch target size required to meet WCAG 2.1 AAA requirements?", opts:["44 by 44 CSS pixels","48 by 48 CSS pixels","88 by 88 CSS pixels","22 by 22 CSS pixels"], ans:0 },
+  { id:152, cat:"Responsive Design & Zoom", text:"Setting viewport content to <code>maximum-scale=1.0</code> has which effect?", opts:["It prevents users from changing default font size","It prevents pinch-to-zoom from operating correctly on some devices","It prevents changing default line height","It prevents resizing the browser window on desktop"], ans:1 },
+  { id:154, cat:"Responsive Design & Zoom", text:"For mobile viewport sizes, it is best to do which of the following?", opts:["Set width of text content to a small fixed value","Only set minimum width for text content","Only use non-relative units when setting widths","Not set the width for text content"], ans:3 },
+
+  // ── Form Labels ──
+  { id:156, cat:"Form Labels & Validation", text:"Which is NOT a reason to programmatically associate a label with its form control?", opts:["Unless you do, keyboard users cannot tab to the control","Otherwise the label will not reliably be read when screen reader users tab to it","The control will show as unlabelled in screen reader form lists","Speech recognition users may not be able to access the control by saying its name"], ans:0 },
+  { id:157, cat:"Form Labels & Validation", text:"Which is a valid way of providing a programmatically associated label?", opts:["<code>&lt;div&gt;First name: &lt;input type=\"text\" name=\"first\"&gt;&lt;/div&gt;</code>","<code>&lt;div&gt;&lt;label&gt;First name:&lt;/label&gt; &lt;input type=\"text\"&gt;&lt;/div&gt;</code>","<code>&lt;div&gt;&lt;input label=\"First name\" type=\"text\"&gt;&lt;/div&gt;</code>","<code>&lt;div&gt;&lt;label for=\"first\"&gt;First name:&lt;/label&gt; &lt;input id=\"first\" type=\"text\"&gt;&lt;/div&gt;</code>"], ans:3 },
+  { id:158, cat:"Form Labels & Validation", text:"Which is the BEST way of labelling a form control?", opts:["<code>&lt;label&gt;Age: &lt;input type=\"number\"&gt;&lt;/label&gt;</code>","<code>&lt;span id=\"age\"&gt;Age:&lt;/span&gt; &lt;input aria-labelledby=\"age\"&gt;</code>","<code>&lt;input aria-label=\"Age\" type=\"number\"&gt;</code>","<code>&lt;label for=\"age\"&gt;Age:&lt;/label&gt; &lt;input id=\"age\" type=\"number\"&gt;</code>"], ans:3 },
+  { id:162, cat:"Form Labels & Validation", text:"Which provides the best accessible name for a submit button that looks like a magnifying glass icon?", opts:["Magnifying glass icon","Submit icon","Search","Magnifying glass"], ans:2 },
+  { id:164, cat:"Form Labels & Validation", text:"A button with aria-label \"Delete Message\" uses a null symbol icon. Which is a reason this might present a barrier?", opts:["aria-label cannot be used to provide buttons with an accessible name","The text of aria-label must include the role","The purpose of the null symbol would probably not be visually self-evident to most users","All buttons must include visual text"], ans:2 },
+
+  // ── Dynamic Updates ──
+  { id:165, cat:"Dynamic Updates & AJAX", text:"Which is NOT a way to reliably notify blind users of dynamic content changes?", opts:["Sending focus to new content","Using ARIA live regions","Changing state values of interface components like aria-expanded","Removing content from the DOM and replacing it with changed content"], ans:3 },
+  { id:166, cat:"Dynamic Updates & AJAX", text:"Which will screen reading software likely do automatically upon loading a new page?", opts:["State the language of the page","Read the page title","Announce how many words are on the page","Jump to main content and begin reading"], ans:1 },
+  { id:168, cat:"Dynamic Updates & AJAX", text:"A quantity select box on a checkout page dynamically updates the subtotal. What is the best way to notify blind users?", opts:["Move focus to the subtotal display on change","Ensure the element containing the subtotal has aria-live=\"polite\"","Update the aria-subtotal attribute of the select tag","Do nothing — any text that changes is announced automatically"], ans:1 },
+  { id:170, cat:"Dynamic Updates & AJAX", text:"Which is usually the preferred strategy for lazy-loading content?", opts:["Provide placeholder content to inform screen reader users content is loading","Use ARIA live regions to announce each time new content loads","Use placeholder content AND use ARIA live regions as content loads","Leave the area empty until content loads"], ans:0 },
+
+  // ── ARIA ──
+  { id:171, cat:"ARIA & Custom Widgets", text:"What should be the accessible name for <code>&lt;a href=\"acme.html\" aria-label=\"Your widget superstore\"&gt;Acme widgets&lt;/a&gt;</code>?", opts:["Acme widgets","Your widget superstore","Acme widgets Your widget superstore","Acme.html"], ans:1 },
+  { id:174, cat:"ARIA & Custom Widgets", text:"With all else equal, which is the best way to create a level 1 heading?", opts:["<code>&lt;div role=\"heading\" aria-level=\"1\"&gt;Acme Widgets&lt;/div&gt;</code>","<code>&lt;div role=\"heading\"&gt;Acme Widgets&lt;/div&gt;</code>","<code>&lt;h1&gt;Acme Widgets&lt;/h1&gt;</code>","<code>&lt;h1 aria-level=\"1\"&gt;Acme Widgets&lt;/h1&gt;</code>"], ans:2 },
+  { id:177, cat:"ARIA & Custom Widgets", text:"A page has two &lt;nav&gt; elements. What should you do to ensure optimal accessibility?", opts:["Remove one because only one &lt;nav&gt; per page is allowed","Use aria-label or aria-labelledby to give them different labels","Make sure each contains a heading tag","Make sure one is in a banner and the other in a contentinfo landmark"], ans:1 },
+  { id:178, cat:"ARIA & Custom Widgets", text:"Why should you usually avoid using role=\"application\"?", opts:["application is not a valid role","Application regions disable useful screen reader keyboard shortcuts","All useful interaction patterns are already defined by other roles","It prevents users from using the Tab key within the region"], ans:1 },
+  { id:179, cat:"ARIA & Custom Widgets", text:"Which is NEVER a valid landmark role?", opts:["group","region","form","banner"], ans:0 },
+  { id:181, cat:"ARIA & Custom Widgets", text:"Which HTML tag is ALWAYS a landmark region?", opts:["<code>&lt;input type=\"search\"&gt;</code>","<code>&lt;article&gt;</code>","<code>&lt;main&gt;</code>","<code>&lt;fieldset&gt;</code>"], ans:2 },
+  { id:182, cat:"ARIA & Custom Widgets", text:"Which HTML tag is equivalent to the navigation role?", opts:["<code>&lt;nav&gt;</code>","<code>&lt;navigation&gt;</code>","<code>&lt;dl&gt;</code>","<code>&lt;datalist&gt;</code>"], ans:0 },
+  { id:183, cat:"ARIA & Custom Widgets", text:"Which HTML tag is equivalent to the complementary role?", opts:["<code>&lt;col&gt;</code>","<code>&lt;aside&gt;</code>","<code>&lt;colgroup&gt;</code>","<code>&lt;complementary&gt;</code>"], ans:1 },
+  { id:185, cat:"ARIA & Custom Widgets", text:"When scoped to the &lt;body&gt; tag, which HTML tag is equivalent to role=\"contentinfo\"?", opts:["<code>&lt;footer&gt;</code>","<code>&lt;contentinfo&gt;</code>","<code>&lt;tfoot&gt;</code>","<code>&lt;address&gt;</code>"], ans:0 },
+  { id:186, cat:"ARIA & Custom Widgets", text:"Why is it important to use appropriate ARIA roles when creating custom widgets?", opts:["Correct roles automatically apply correct keyboard navigation behavior","Roles define the state a control is in","They communicate to screen reader users the kind of control they are encountering","Without correct role, certain users won't have permission to use the widget"], ans:2 },
+  { id:187, cat:"ARIA & Custom Widgets", text:"Which of the following is an ARIA widget role?", opts:["banner","navigation","range","menu"], ans:3 },
+  { id:188, cat:"ARIA & Custom Widgets", text:"Why would it usually be better to use a &lt;button&gt; tag than assign the button role to a &lt;span&gt;?", opts:["You need JavaScript to create expected behavior like responding to click and spacebar events","Screen reader shortcuts for buttons will not work","The &lt;span&gt; won't be announced as a button even with the button role","It is impossible to indicate that the button is disabled"], ans:0 },
+  { id:199, cat:"ARIA & Custom Widgets", text:"Should you ever assign an abstract role to an element in a web page?", opts:["Yes","No"], ans:1 },
+  { id:201, cat:"ARIA & Custom Widgets", text:"Will a live region with text in it on page load reliably be read automatically by screen readers?", opts:["Yes","No"], ans:1 },
+  { id:204, cat:"ARIA & Custom Widgets", text:"Which live region type is set to aria-live=\"assertive\" by default?", opts:["timer","status","log","alert"], ans:3 },
+  { id:205, cat:"ARIA & Custom Widgets", text:"Which live region type is set to aria-live=\"polite\" by default?", opts:["status","timer","marquee","alert"], ans:0 },
+  { id:207, cat:"ARIA & Custom Widgets", text:"Where is the best place to look for keyboard best practices for different kinds of widgets?", opts:["WAI-ARIA Authoring Practices","Web Content Accessibility Guidelines","Section 508","Accessible Rich Internet Applications Specification"], ans:0 },
+  { id:208, cat:"ARIA & Custom Widgets", text:"Elements with which role should NOT be activated with the spacebar, per standard keyboard models?", opts:["button","link","checkbox","radio"], ans:1 },
+  { id:210, cat:"ARIA & Custom Widgets", text:"Which is NOT a required attribute for the slider role?", opts:["aria-valuemin","aria-valuemax","aria-valuetext","aria-valuenow"], ans:2 },
+  { id:213, cat:"ARIA & Custom Widgets", text:"Which property indicates the currently selected tab?", opts:["aria-valuetext","aria-controls","aria-checked","aria-selected"], ans:3 },
+  { id:215, cat:"ARIA & Custom Widgets", text:"Where should focus be set when a dialog is closed?", opts:["The element that triggered the dialog, if it still exists","Always to the first heading of the containing page","Don't explicitly set focus when closing a dialog","The first focusable element of the containing page"], ans:0 },
+  { id:216, cat:"ARIA & Custom Widgets", text:"Per the ARIA Authoring Practices Tabs pattern, when focus is on a tab in a horizontal tab list, which key moves to the next tab?", opts:["Tab key","Right arrow key","Down arrow key","Plus key"], ans:1 },
+  { id:217, cat:"ARIA & Custom Widgets", text:"Per the Tree View pattern, what happens when pressing the right arrow key on a closed node?", opts:["Nothing","The node opens and focus moves to the first child","The node opens and focus does not move","Focus moves to the next closed node"], ans:2 },
+
+  // ── Universal Design ──
+  { id:218, cat:"Universal Design", text:"Which is NOT one of the Principles of Universal Design?", opts:["Equitable Use","Legal Protection","Tolerance for Error","Low Physical Effort"], ans:1 },
+  { id:219, cat:"Universal Design", text:"Arranging information consistent with its importance best exemplifies which principle?", opts:["Flexibility in Use","Equitable Use","Simple and Intuitive Use","Tolerance for Error"], ans:2 },
+  { id:220, cat:"Universal Design", text:"Allowing users to maintain a neutral body position best exemplifies which principle?", opts:["Low Physical Effort","Perceptible Information","Tolerance for Error","Flexibility in Use"], ans:0 },
+  { id:221, cat:"Universal Design", text:"Providing adequate space for assistive devices or personal assistance best exemplifies which principle?", opts:["Low Physical Effort","Perceptible Information","Size and Space for Approach and Use","Flexibility in Use"], ans:2 },
+  { id:223, cat:"Universal Design", text:"Providing the same means of use for all users is an example of which principle?", opts:["Low Physical Effort","Equitable Use","Flexibility in Use","Perceptible Information"], ans:1 },
+  { id:224, cat:"Universal Design", text:"Using different modes (pictorial, verbal, tactile) for redundant presentation is an example of which principle?", opts:["Flexibility in Use","Perceptible Information","Equitable Use","Tolerance for Error"], ans:1 },
+  { id:225, cat:"Universal Design", text:"Providing adaptability to the user's pace is an example of which principle?", opts:["Flexibility in Use","Tolerance for Error","Perceptible Information","Size and Space for Approach and Use"], ans:0 },
+  { id:229, cat:"Universal Design", text:"An accessible touchscreen voting device that enables people with disabilities to vote without assistance is an example of which principle?", opts:["Tolerance for Error","Size and Space for Approach and Use","Equitable Use","Flexibility in Use"], ans:2 },
+  { id:230, cat:"Universal Design", text:"What is the principal purpose for bumped/ridged tiles in curb cuts?", opts:["To slow wheelchair users to prevent accidental crosswalk entry","To provide extra traction for wheelchair users on slopes","To warn pedestrians who are blind of an approaching intersection","To channel rainwater away from the path"], ans:2 },
+
+  // ── Ability Persona ──
+  { id:240, cat:"Ability Persona Spectrum", text:"Which would be considered a person experiencing a temporary disability?", opts:["A person with a cast due to a broken arm","A person with quadriplegia","A person carrying a bag of groceries","A person wearing earplugs in a noisy environment"], ans:0 },
+  { id:241, cat:"Ability Persona Spectrum", text:"Which would be considered a person experiencing a situational disability?", opts:["A person attempting to watch a football game on his phone while in a church service","A person with an ear infection","A Deaf person","A person with spasmodic dysphonia"], ans:0 },
+  { id:242, cat:"Ability Persona Spectrum", text:"Which would be considered a person with a permanent disability?", opts:["A person wearing stiletto-heeled shoes","A person with multiple sclerosis","A person with a broken mouse","A person with a sore throat due to infection"], ans:1 },
+
+  // ── Screen Readers ──
+  { id:243, cat:"Screen Readers", text:"Which is NOT true about braille devices?", opts:["Most screen readers cannot output to refreshable braille displays","People who are both deaf and blind rely on braille displays","Braille displays are sometimes used by people who are not deaf","A refreshable braille display is an electro-mechanical device for displaying braille characters"], ans:0 },
+  { id:245, cat:"Screen Readers", text:"Which browser usually works best with VoiceOver?", opts:["Google Chrome","Firefox","Internet Explorer","Safari"], ans:3 },
+  { id:246, cat:"Screen Readers", text:"On which platform can you use VoiceOver?", opts:["Android","iOS","Linux","Windows"], ans:1 },
+  { id:247, cat:"Screen Readers", text:"When would it likely be most important to perform testing with a screen reader?", opts:["When developing custom widgets with ARIA","Any time you are creating an intranet application","When testing content created with an ATAG-compliant authoring tool","When testing simple, well-structured HTML"], ans:0 },
+  { id:248, cat:"Screen Readers", text:"Which screen reader might you use on an Android device?", opts:["Orca","JAWS","TalkBack","VoiceOver"], ans:2 },
+  { id:252, cat:"Screen Readers", text:"Which is roughly analogous to Focus mode?", opts:["Forms mode","Scan mode","Table mode","Browse mode"], ans:0 },
+  { id:258, cat:"Screen Readers", text:"Which of the following is NOT a full-featured screen reader?", opts:["JAWS","NVDA","Narrator","ChromeVox"], ans:3 },
+
+  // ── Testing ──
+  { id:272, cat:"Accessibility Testing", text:"Which is NOT true about selecting pages for accessibility testing?", opts:["Payment pages should be included","Testing is quick so all pages must be included in any audit regardless of size","Template pages should have at least one page from each template tested","Any sample should include a diverse selection of content or functionality"], ans:1 },
+  { id:274, cat:"Accessibility Testing", text:"What is an example of something that can be tested using fully automated tools?", opts:["Whether an alt attribute has been provided for an img tag","Whether focusable components receive focus in meaningful order","Whether all functionality is operable through a keyboard","Whether an image is purely decorative"], ans:0 },
+  { id:277, cat:"Accessibility Testing", text:"Approximately what percentage of accessibility issues can be found through automated testing?", opts:["100%, but only with the more expensive tools","5%","33%","90%"], ans:2 },
+
+  // ── WCAG 2.1 ──
+  { id:278, cat:"WCAG 2.1", text:"Carrie is paralyzed and uses a sip-and-puff device. Which would be LEAST likely to present a barrier for her?", opts:["Content that restricts view to a single display orientation","An app requiring shaking the device to undo an action","An app that fails to use ARIA live regions for status messages","A menu that only expands in response to mouseover events"], ans:2 },
+  { id:279, cat:"WCAG 2.1", text:"Who would be LEAST likely to benefit when pages use the autocomplete attribute on form fields?", opts:["People with cognitive disabilities","Deaf people","People with motor disabilities","People accessing a page in a non-native language"], ans:1 },
+  { id:283, cat:"WCAG 2.1", text:"Excerpts link to stories using visible text \"More\" but aria-label set to \"Read [title]\". Which users would be most inconvenienced?", opts:["Users of screen magnification software","Users of speech recognition and control software","Users of on-screen keyboards","Nobody — this provides a unique name for each link"], ans:1 },
+  { id:285, cat:"WCAG 2.1", text:"Which is NOT considered a \"status message\" per WCAG 2.1?", opts:["When an error message is displayed in a dialog","An app displays a progressbar to indicate upgrade status with intermittent announcements","After clicking Add to Cart, a section adds \"5 items\" announced by screen reader","After a user activates a process, an 'application busy' icon appears announced by screen reader"], ans:0 },
+  { id:287, cat:"WCAG 2.1", text:"Which is NOT a main area of focus for WCAG 2.1?", opts:["Mobile technology","Augmented reality","Low vision","Cognitive disabilities"], ans:1 },
+];
+
+const cats = [...new Set(QUESTIONS.map(q => q.cat))];
+let currentCat = null;
+let currentQIdx = 0;
+let answered = {};
+let correctCount = 0;
+let totalAnswered = 0;
+
+function updateScore() {
+  document.getElementById('score-num').textContent = correctCount;
+  document.getElementById('score-total').textContent = totalAnswered;
+}
+
+function buildSidebar() {
+  const list = document.getElementById('cat-list');
+  list.innerHTML = '';
+  cats.forEach(cat => {
+    const count = QUESTIONS.filter(q => q.cat === cat).length;
+    const btn = document.createElement('button');
+    btn.className = 'cat-btn';
+    btn.id = 'cat-btn-' + cat;
+    btn.innerHTML = cat + '<span class="cat-count">' + count + '</span>';
+    btn.onclick = () => startCat(cat);
+    list.appendChild(btn);
+  });
+}
+
+function setActiveCat(cat) {
+  document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+  const btn = document.getElementById('cat-btn-' + (cat || 'overview'));
+  if (btn) btn.classList.add('active');
+}
+
+function showOverview() {
+  currentCat = null;
+  setActiveCat(null);
+  document.getElementById('view-overview').style.display = '';
+  document.getElementById('view-quiz').style.display = 'none';
+  document.getElementById('view-result').style.display = 'none';
+  renderOverview();
+}
+
+function renderOverview() {
+  const ov = document.getElementById('view-overview');
+  const total = QUESTIONS.length;
+  const pct = totalAnswered > 0 ? Math.round(correctCount / totalAnswered * 100) : 0;
+
+  let html = `<div class="overview">
+    <h2>Web Accessibility Specialist</h2>
+    <p>Practice quiz covering WCAG, POUR principles, ARIA, screen readers, accessibility law, and more. ${total} questions across ${cats.length} categories.</p>
+    <div class="cat-summary">
+      <div class="stat-card"><div class="stat-label">Total Questions</div><div class="stat-value">${total}</div></div>
+      <div class="stat-card"><div class="stat-label">Answered</div><div class="stat-value">${totalAnswered}</div></div>
+      <div class="stat-card"><div class="stat-label">Correct</div><div class="stat-value">${correctCount}</div></div>
+      <div class="stat-card"><div class="stat-label">Score</div><div class="stat-value">${pct}%</div></div>
+    </div>
+    <p style="margin-bottom:1rem;font-size:0.85rem;color:var(--muted);">Choose a category or start all questions</p>
+    <button class="start-all-btn" onclick="startAll()">Start All Questions</button>
+    <div class="cat-grid" style="margin-top:2rem;">`;
+
+  cats.forEach(cat => {
+    const count = QUESTIONS.filter(q => q.cat === cat).length;
+    const ans = Object.keys(answered).filter(id => QUESTIONS.find(q=>q.id==id && q.cat===cat)).length;
+    html += `<div class="cat-card" onclick="startCat('${cat.replace(/'/g,"\\'")}')">
+      <div class="cat-card-name">${cat}</div>
+      <div class="cat-card-count">${ans}/${count} answered</div>
+    </div>`;
+  });
+
+  html += `</div></div>`;
+  ov.innerHTML = html;
+}
+
+function startAll() {
+  currentCat = 'all';
+  setActiveCat(null);
+  currentQIdx = 0;
+  showQuestion();
+}
+
+function startCat(cat) {
+  currentCat = cat;
+  setActiveCat(cat);
+  currentQIdx = 0;
+  document.getElementById('view-overview').style.display = 'none';
+  document.getElementById('view-result').style.display = 'none';
+  document.getElementById('view-quiz').style.display = '';
+  showQuestion();
+}
+
+function getQuestions() {
+  if (currentCat === 'all') return QUESTIONS;
+  return QUESTIONS.filter(q => q.cat === currentCat);
+}
+
+function showQuestion() {
+  const qs = getQuestions();
+  if (currentQIdx >= qs.length) {
+    showResult();
+    return;
+  }
+  const q = qs[currentQIdx];
+  const isAnswered = answered[q.id] !== undefined;
+  const letters = ['A','B','C','D','E'];
+  const pct = Math.round((currentQIdx / qs.length) * 100);
+
+  let optsHtml = q.opts.map((opt, i) => {
+    let cls = 'option-btn';
+    if (isAnswered) {
+      cls += ' disabled-style';
+      if (i === q.ans) cls += ' reveal-correct';
+      if (answered[q.id] === i && i !== q.ans) cls += ' wrong';
+      if (answered[q.id] === i && i === q.ans) cls = 'option-btn correct';
+    }
+    return `<button class="${cls}" ${isAnswered ? 'disabled' : ''} onclick="answerQ(${q.id}, ${i})">
+      <span class="option-letter">${letters[i]}</span>
+      <span>${opt}</span>
+    </button>`;
+  }).join('');
+
+  let feedbackHtml = '';
+  if (isAnswered) {
+    const correct = answered[q.id] === q.ans;
+    feedbackHtml = `<div class="feedback ${correct ? 'correct-fb' : 'wrong-fb'} show">
+      ${correct ? '✓ Correct!' : `✗ Incorrect. The correct answer is <strong>${letters[q.ans]}: ${q.opts[q.ans]}</strong>`}
+    </div>`;
+  }
+
+  const html = `
+    <div class="quiz-header">
+      <h2>${currentCat === 'all' ? 'All Questions' : currentCat}</h2>
+      <span class="progress-text">Question ${currentQIdx + 1} of ${qs.length}</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+    <div class="question-card ${isAnswered ? 'answered' : ''}">
+      <div class="q-number">Question ${currentQIdx + 1}</div>
+      <div class="q-text">${q.text}</div>
+      <div class="options">${optsHtml}</div>
+      ${feedbackHtml}
+      <div class="q-nav">
+        ${currentQIdx > 0 ? '<button class="nav-btn" onclick="prevQ()">← Previous</button>' : ''}
+        ${isAnswered ? `<button class="nav-btn primary" onclick="nextQ()">${currentQIdx + 1 < qs.length ? 'Next →' : 'Finish'}</button>` : ''}
+      </div>
+    </div>`;
+
+  document.getElementById('view-quiz').innerHTML = html;
+  document.getElementById('view-quiz').scrollTop = 0;
+  window.scrollTo(0, 0);
+}
+
+function answerQ(qid, choice) {
+  if (answered[qid] !== undefined) return;
+  const q = QUESTIONS.find(x => x.id === qid);
+  answered[qid] = choice;
+  totalAnswered++;
+  if (choice === q.ans) correctCount++;
+  updateScore();
+  showQuestion();
+}
+
+function nextQ() {
+  currentQIdx++;
+  showQuestion();
+}
+
+function prevQ() {
+  if (currentQIdx > 0) { currentQIdx--; showQuestion(); }
+}
+
+function showResult() {
+  document.getElementById('view-quiz').style.display = 'none';
+  document.getElementById('view-result').style.display = '';
+  const qs = getQuestions();
+  const catCorrect = qs.filter(q => answered[q.id] === q.ans).length;
+  const catTotal = qs.length;
+  const pct = Math.round(catCorrect / catTotal * 100);
+  const grade = pct >= 85 ? '🎉 Excellent!' : pct >= 70 ? '👍 Good work' : pct >= 50 ? '📚 Keep studying' : '💪 More practice needed';
+
+  document.getElementById('view-result').innerHTML = `<div class="result-screen">
+    <div class="result-ring">${pct}%</div>
+    <h2>${grade}</h2>
+    <p>You scored ${catCorrect} out of ${catTotal} in<br><strong>${currentCat === 'all' ? 'All Questions' : currentCat}</strong></p>
+    <div style="display:flex;gap:0.75rem;justify-content:center;flex-wrap:wrap;">
+      <button class="nav-btn primary" onclick="retryCategory()">Retry Category</button>
+      <button class="nav-btn" onclick="showOverview()">Back to Topics</button>
+    </div>
+  </div>`;
+}
+
+function retryCategory() {
+  currentQIdx = 0;
+  document.getElementById('view-result').style.display = 'none';
+  document.getElementById('view-quiz').style.display = '';
+  showQuestion();
+}
+
+buildSidebar();
+showOverview();
+</script>
+</body>
+</html>
